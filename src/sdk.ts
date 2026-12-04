@@ -245,6 +245,54 @@ export interface DeepcrawlStatusResponse {
   [key: string]: unknown;
 }
 
+export type ScreenshotFormat = "png" | "jpeg" | "webp";
+export type TweetBackground =
+  | "none"
+  | "light"
+  | "dark"
+  | "sunset"
+  | "ocean"
+  | "forest"
+  | "candy";
+
+/** Options for X (Twitter) post URLs, which are drawn as a post card. */
+export interface TweetCardOptions {
+  /** false captures x.com in the browser instead of drawing a card. */
+  enabled?: boolean;
+  /** Card theme; defaults to colorScheme. */
+  theme?: "light" | "dark";
+  /** Card width in CSS pixels, 300-1000 (default 550). */
+  width?: number;
+  /** Pixel density, 1-3 (default 2). */
+  scale?: number;
+  /** Background around the card (default none). */
+  background?: TweetBackground;
+  /** Show reply, repost, like and view counts (default true). */
+  showMetrics?: boolean;
+}
+
+export interface ScreenshotOptions extends RequestOptions {
+  format?: ScreenshotFormat;
+  /** 1-100, jpeg and webp only. */
+  quality?: number;
+  fullPage?: boolean;
+  /** CSS selector of one element to capture; not with fullPage. */
+  selector?: string;
+  viewport?: { width?: number; height?: number; deviceScaleFactor?: number };
+  colorScheme?: "light" | "dark";
+  waitUntil?: "domcontentloaded" | "load" | "networkidle";
+  waitForSelector?: string;
+  delayMs?: number;
+  timeoutMs?: number;
+  tweet?: TweetCardOptions;
+}
+
+export interface ScreenshotResult {
+  data: Uint8Array;
+  contentType: string;
+  requestId?: string;
+}
+
 export interface TrendingOptions extends RequestOptions {
   maxResults?: number;
 }
@@ -408,4 +456,62 @@ export async function trending(
     },
     options
   );
+}
+
+/**
+ * Capture a web page, or draw an X (Twitter) post link as a post card.
+ * 2 credits per image.
+ */
+export async function screenshot(
+  url: string,
+  options: ScreenshotOptions = {}
+): Promise<ScreenshotResult> {
+  const body: Record<string, unknown> = { url };
+  if (options.format) body.format = options.format;
+  if (options.quality !== undefined) body.quality = options.quality;
+  if (options.fullPage !== undefined) body.full_page = options.fullPage;
+  if (options.selector) body.selector = options.selector;
+  if (options.viewport) {
+    const { width, height, deviceScaleFactor } = options.viewport;
+    body.viewport = {
+      ...(width !== undefined && { width }),
+      ...(height !== undefined && { height }),
+      ...(deviceScaleFactor !== undefined && { device_scale_factor: deviceScaleFactor }),
+    };
+  }
+  if (options.colorScheme) body.color_scheme = options.colorScheme;
+  if (options.waitUntil) body.wait_until = options.waitUntil;
+  if (options.waitForSelector) body.wait_for_selector = options.waitForSelector;
+  if (options.delayMs !== undefined) body.delay_ms = options.delayMs;
+  if (options.timeoutMs !== undefined) body.timeout_ms = options.timeoutMs;
+  if (options.tweet) {
+    const { enabled, theme, width, scale, background, showMetrics } = options.tweet;
+    body.tweet = {
+      ...(enabled !== undefined && { enabled }),
+      ...(theme && { theme }),
+      ...(width !== undefined && { width }),
+      ...(scale !== undefined && { scale }),
+      ...(background && { background }),
+      ...(showMetrics !== undefined && { show_metrics: showMetrics }),
+    };
+  }
+
+  const res = await send(
+    "/screenshot",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    options
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API error (${res.status}): ${text}`);
+  }
+  return {
+    data: new Uint8Array(await res.arrayBuffer()),
+    contentType: res.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream",
+    requestId: res.headers.get("x-request-id") ?? undefined,
+  };
 }

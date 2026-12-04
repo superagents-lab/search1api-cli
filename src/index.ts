@@ -36,6 +36,7 @@ import { registerAskCommand } from "./commands/ask.js";
 import { registerMapsCommand } from "./commands/maps.js";
 import { registerCrawlCommand } from "./commands/crawl.js";
 import { registerDeepcrawlCommand } from "./commands/deepcrawl.js";
+import { registerScreenshotCommand } from "./commands/screenshot.js";
 import { registerSitemapCommand } from "./commands/sitemap.js";
 import { registerLearnCommand } from "./commands/learn.js";
 import { registerTrendingCommand } from "./commands/trending.js";
@@ -49,7 +50,7 @@ const program = new Command();
 
 program
   .name("search1api")
-  .description("CLI for Search1API - search, ask, maps, news, crawl, deepcrawl, sitemap, learn & trending")
+  .description("CLI for Search1API - search, ask, maps, news, crawl, deepcrawl, screenshot, sitemap, learn & trending")
   .version(pkg.version)
   // Options after a subcommand belong to it, so `s1 deepcrawl status <id> --json`
   // reaches `status` rather than `deepcrawl`.
@@ -61,6 +62,7 @@ registerAskCommand(program);
 registerMapsCommand(program);
 registerCrawlCommand(program);
 registerDeepcrawlCommand(program);
+registerScreenshotCommand(program);
 registerSitemapCommand(program);
 registerLearnCommand(program);
 registerTrendingCommand(program);
@@ -82,6 +84,7 @@ if (process.argv.length <= 2) {
     ${chalk.blue("s1 news")} ${chalk.dim('"your query"')}          Search for news
     ${chalk.blue("s1 crawl")} ${chalk.dim("<url>")}               Extract content from a URL
     ${chalk.blue("s1 deepcrawl")} ${chalk.dim("<url>")}           Crawl a whole site into Markdown pages
+    ${chalk.blue("s1 screenshot")} ${chalk.dim("<url>")}          Screenshot a page, or an X post as an image
     ${chalk.blue("s1 learn")} ${chalk.dim("<url>")}               Turn a URL into an Agent Skill
     ${chalk.blue("s1 trending")} ${chalk.dim("<service>")}         Trending on GitHub / HackerNews
     ${chalk.blue("s1 balance")}                    Check remaining credits

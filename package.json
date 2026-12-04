@@ -1,7 +1,7 @@
 {
   "name": "search1api-cli",
-  "version": "2.6.0",
-  "description": "CLI tool for Search1API - web search, maps, news, crawl, deepcrawl, sitemap, and trending",
+  "version": "2.7.0",
+  "description": "CLI tool for Search1API - web search, maps, news, crawl, deepcrawl, screenshot, sitemap, and trending",
   "type": "module",
   "exports": {
     ".": {

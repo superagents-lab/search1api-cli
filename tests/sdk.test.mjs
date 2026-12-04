@@ -4,7 +4,7 @@ import test from "node:test";
 process.env.SEARCH1API_KEY = "test-key";
 process.env.SEARCH1API_API_BASE = "https://api.example.test";
 
-const { ask, crawl, deepcrawl, deepcrawlStatus, maps, news, search, sitemap, trending } = await import(
+const { ask, crawl, deepcrawl, deepcrawlStatus, maps, news, screenshot, search, sitemap, trending } = await import(
   "../dist/sdk.js"
 );
 
@@ -219,4 +219,47 @@ test("deepcrawlStatus GETs the task and returns a failed task instead of throwin
     captureRequest(() => deepcrawlStatus("t"), { error: "Upstream failed" }, 502),
     /API error \(502\)/
   );
+});
+
+test("screenshot sends page and post options and returns the image bytes", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (input, init) => {
+    captured = { input: String(input), init };
+    return new Response(new Uint8Array([1, 2, 3]), {
+      headers: { "Content-Type": "image/webp", "X-Request-Id": "req_9" },
+    });
+  };
+  try {
+    const result = await screenshot("https://x.com/jack/status/20", {
+      format: "webp",
+      quality: 80,
+      viewport: { width: 1280 },
+      colorScheme: "dark",
+      tweet: { background: "ocean", showMetrics: false, scale: 1 },
+    });
+    assert.equal(captured.input, "https://api.example.test/screenshot");
+    assert.deepEqual(JSON.parse(captured.init.body), {
+      url: "https://x.com/jack/status/20",
+      format: "webp",
+      quality: 80,
+      viewport: { width: 1280 },
+      color_scheme: "dark",
+      tweet: { scale: 1, background: "ocean", show_metrics: false },
+    });
+    assert.deepEqual([...result.data], [1, 2, 3]);
+    assert.equal(result.contentType, "image/webp");
+    assert.equal(result.requestId, "req_9");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("screenshot throws the API error", async () => {
+  const { captured } = await captureRequest(
+    () => assert.rejects(screenshot("https://example.com"), /API error \(422\)/),
+    { message: "Rendered image is too large" },
+    422
+  );
+  assert.deepEqual(JSON.parse(captured.init.body), { url: "https://example.com" });
 });
