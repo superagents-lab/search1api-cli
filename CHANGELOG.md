@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 - 2026-12-04
+
+New `s1 screenshot <url>` command (2 credits per image). A web page is captured in a real browser (`--full-page`, `--selector`, `--width`/`--height`, `--dark`); an X (Twitter) post link is drawn as a post card with the author, text, photos, quoted post and counts, styled with `--background`, `--no-metrics`, `--card-width` and `--scale`. The image is saved to `-o <file>` or a default name (`screenshot-<host>.<ext>`, `tweet-<id>.<ext>`); `--json` prints the file, size and request id. The SDK adds `screenshot(url, options)`, returning the image bytes, content type and request id.
+
 ## 2.6.0 - 2026-11-26
 
 `s1 feedback` reports carry your account's email next to the signed account, read from the gateway's `GET /feedback/identity`, so the Search1API team can reply. Updates the Agentback SDK to 0.7.0: `s1 feedback` now requires `-o/--outcome blocked|worked_around|friction` (how your task ended) and accepts `-e/--expected`, `-a/--actual`, `-s/--suggestion` and `-t/--tool`. The hint printed under a failed command shows the new form.

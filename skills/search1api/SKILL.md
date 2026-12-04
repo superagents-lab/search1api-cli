@@ -72,6 +72,7 @@ error.
 | Wants every page of a site or section as Markdown, now | `s1 deepcrawl <url>` |
 | Wants news | `s1 news "<query>"` |
 | Wants businesses or places on a map (where is, nearby, a list of shops) | `s1 maps "<what>"` |
+| Wants to see how a page looks, or an image of an X (Twitter) post | `s1 screenshot <url>` |
 | Wants to explore a site's links | `s1 sitemap <url>` |
 | Wants trending topics | `s1 trending <service>` |
 | Wants to check remaining credits | `s1 balance` |
@@ -187,6 +188,20 @@ s1 crawl <url>
 ```
 
 Extracts clean content from a URL. Use this whenever the user shares a link.
+
+### screenshot
+
+```bash
+s1 screenshot <url> [-o <file>] [-f png|jpeg|webp] [--quality 1-100] [--full-page | --selector <css>] [--width <px>] [--height <px>] [--dark] [--background <name>] [--no-metrics] [--json]
+```
+
+Saves an image file and prints where. A web page is captured in a real
+browser: the first screen by default, `--full-page` for the whole page, or
+`--selector` for one element. An X (Twitter) post link (`x.com/.../status/...`)
+is drawn as a post card with the author, text, photos, quoted post and counts;
+`--background none|light|dark|sunset|ocean|forest|candy` and `--no-metrics`
+style it, `--dark` picks the dark theme. Costs 2 credits per image. Use
+`s1 crawl` instead to read what a page says.
 
 ### deepcrawl
 

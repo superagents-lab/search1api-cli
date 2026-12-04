@@ -91,3 +91,29 @@ test("points agents at s1 feedback when a command fails", () => {
   assert.match(result.stderr, /^Error: /);
   assert.match(result.stderr, /s1 feedback --outcome blocked "<what happened>"/);
 });
+
+test("exposes screenshot with page and X post options", () => {
+  const help = runCli("--help");
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /screenshot \[options\] <url>/);
+
+  const shotHelp = runCli("screenshot", "--help");
+  assert.equal(shotHelp.status, 0, shotHelp.stderr);
+  assert.match(shotHelp.stdout, /--full-page/);
+  assert.match(shotHelp.stdout, /--background <name>/);
+  assert.match(shotHelp.stdout, /--no-metrics/);
+});
+
+test("screenshot rejects bad options before calling the API", () => {
+  for (const args of [
+    ["--format", "gif"],
+    ["--full-page", "--selector", "#main"],
+    ["--width", "100"],
+    ["--quality", "80"],
+    ["--background", "rainbow"],
+  ]) {
+    const result = runCli("screenshot", "https://x.com/jack/status/20", ...args);
+    assert.equal(result.status, 1, args.join(" "));
+    assert.match(result.stderr, /Error: /);
+  }
+});

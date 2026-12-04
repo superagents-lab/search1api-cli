@@ -181,6 +181,37 @@ with `*` must match the whole path, and `*` also matches `/`, e.g. `/blog/*`.
 `s1 deepcrawl status <taskId>` takes `-o` and `--json` too. When a large JSON
 result is not returned inline, `-o` downloads it from the result URL.
 
+### screenshot
+
+Screenshot a web page, or turn an X (Twitter) post link into a clean image of
+the post. Pages are captured in a real browser; X post links are drawn as a
+post card with the author, text, photos, quoted post and counts. The image is
+saved to a file. Each image costs 2 credits.
+
+```bash
+s1 screenshot https://example.com --full-page
+s1 screenshot https://x.com/jack/status/20 --background ocean
+s1 screenshot https://x.com/jack/status/20 --dark --no-metrics -o tweet.png
+```
+
+| Option | Description |
+|---|---|
+| `-o, --output` | Where to save the image (default `screenshot-<host>.<ext>` or `tweet-<id>.<ext>`) |
+| `-f, --format` | `png`, `jpeg` or `webp` (default `png`) |
+| `--quality` | 1-100, with `jpeg` or `webp` |
+| `--full-page` | Capture the whole scrollable page |
+| `--selector` | Capture one element (CSS selector) instead of the screen |
+| `--width`, `--height` | Browser window size (default 1440 x 900) |
+| `--dark` | Dark color scheme for the page, or a dark post card |
+| `--background` | X posts: `none`, `light`, `dark`, `sunset`, `ocean`, `forest`, `candy` |
+| `--no-metrics` | X posts: hide reply, repost, like and view counts |
+| `--card-width`, `--scale` | X posts: card width (300-1000) and pixel density (1-3) |
+| `--browser` | X posts: capture x.com in the browser instead of drawing a card |
+| `--json` | Print the saved file, size and request id as JSON |
+
+The SDK exports the same call: `screenshot(url, options)` returns the image
+bytes and content type.
+
 ### sitemap
 
 Get related links from a website.
