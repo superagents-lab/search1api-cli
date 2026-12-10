@@ -1,6 +1,6 @@
 # search1api-cli
 
-Command-line interface for [Search1API](https://s1.dev) — web search, news, crawl, sitemap, trending, and turning a URL into an Agent Skill, from your terminal.
+Command-line interface for [Search1API](https://s1.dev) — web search, news, social media and e-commerce data, crawl, sitemap, trending, and turning a URL into an Agent Skill, from your terminal.
 
 ## Installation
 
@@ -137,6 +137,157 @@ s1 news "tech layoffs" -s hackernews -t day
 | `--json` | Output raw JSON | |
 
 Available news services: `google`, `bing`, `duckduckgo`, `yahoo`, `hackernews`
+
+### social
+
+Social Media API: profiles, posts, comments, search results and video
+transcripts from X, Instagram, Facebook, TikTok, YouTube and Reddit, as
+structured data. Pick a platform and one of its endpoints, then say which
+account, post or video you mean with `--handle`, `--url` or `--id`.
+
+```bash
+s1 social instagram profile --handle nasa
+s1 social x user/posts --handle nasa
+s1 social x post/replies --url https://x.com/jack/status/20
+s1 social youtube video/transcript --url https://www.youtube.com/watch?v=dQw4w9WgXcQ
+s1 social reddit search --query "mechanical keyboards" --sort top --time month
+s1 social tiktok profile --handle nasa --json
+```
+
+Each call costs 1 credit, or 3 on Instagram. Errors and empty lists are free.
+
+| Platform | Endpoint | Needs | Also takes |
+|---|---|---|---|
+| `x` | `search` | `--query` | `--sort` (`latest`, `top`), `--cursor` |
+| `x` | `profile` | `--handle` or `--url` |  |
+| `x` | `user/posts` | `--handle` or `--url` | `--cursor` |
+| `x` | `post` | `--url` or `--id` |  |
+| `x` | `post/replies` | `--url` or `--id` | `--cursor` |
+| `x` | `post/thread` | `--url` or `--id` |  |
+| `instagram` | `profile` | `--handle` or `--url` |  |
+| `instagram` | `user/posts` | `--handle` or `--url` | `--cursor` |
+| `instagram` | `post` | `--url` or `--id` (shortcode) |  |
+| `instagram` | `post/comments` | `--url` or `--id` (shortcode) |  |
+| `facebook` | `profile` | `--url` or `--id` or `--handle` |  |
+| `facebook` | `profile/posts` | `--url` or `--id` or `--handle` | `--cursor` |
+| `tiktok` | `profile` | `--handle` or `--url` |  |
+| `tiktok` | `video` | `--url` or `--id` | `--handle` |
+| `youtube` | `search` | `--query` | `--time` (`day`, `week`, `month`, `year`) |
+| `youtube` | `channel` | `--handle` or `--url` or `--id` |  |
+| `youtube` | `video` | `--url` or `--id` |  |
+| `youtube` | `video/transcript` | `--url` or `--id` | `--language` (default en) |
+| `youtube` | `video/comments` | `--url` or `--id` | `--cursor` |
+| `reddit` | `search` | `--query` | `--sort` (`relevance`, `hot`, `top`, `new`, `comments`), `--time` (`hour`, `day`, `week`, `month`, `year`, `all`), `--cursor` |
+| `reddit` | `subreddit` | `--name` or `--url` | `--sort` (`hot`, `new`, `top`, `rising`), `--time` (`hour`, `day`, `week`, `month`, `year`, `all`), `--cursor` |
+| `reddit` | `post` | `--url` |  |
+| `reddit` | `post/comments` | `--url` | `--sort` (`best`, `top`, `new`, `controversial`, `old`, `qa`), `--cursor` |
+
+`s1 social --help` lists the platforms and `s1 social <platform> --help` lists
+that platform's endpoints with the options each one takes. A wrong platform,
+endpoint or option is refused before any request is made.
+
+| Option | Description |
+|---|---|
+| `--handle <handle>` | Account handle, with or without `@` |
+| `--url <url>` | Public URL of the profile, post, video, channel or subreddit |
+| `--id <id>` | ID of the post, video, channel or page (the shortcode on Instagram) |
+| `--query <text>` | Search phrase |
+| `--cursor <cursor>` | Next page: the cursor printed under the previous page |
+| `--sort <order>` | Sort order; the values depend on the endpoint |
+| `--time <range>` | Time window; the values depend on the endpoint |
+| `--language <code>` | Transcript language (default `en`) |
+| `--name <name>` | Subreddit name, with or without `r/` |
+| `--json` | Output the raw API response |
+
+A profile prints its name, bio and counts; a list prints one entry per post,
+video or comment with its author, date, text and counts; a transcript prints
+its text. Under a list, `Next page: --cursor <cursor>` shows what to add to the
+same command for the next page. `--json` prints the whole response:
+`{ success, platform, endpoint, data, pagination, credits_used, request_id }`,
+with one object under `data.profile`, `data.post`, `data.video`, `data.channel`
+or `data.transcript`, or a list under `data.items`.
+
+- On Reddit, `--time` works with `--sort top`, and alone it means top. `post`
+  returns the post with its top comments (`data.post` and `data.comments`);
+  `post/comments` pages through all of them.
+- On YouTube, pass a comment's `replies_cursor` as `--cursor` to read its
+  replies. `search` returns one page.
+- Instagram `post` returns no media URLs, and `post/comments` returns one page.
+- Facebook `profile/posts` returns about 3 posts per page.
+
+### ecommerce
+
+E-commerce API: product search, product details, seller offers, reviews and
+best sellers from Amazon, Walmart, eBay, Etsy, Flipkart, Myntra, Google
+Shopping and Wayfair, as structured data with prices, ratings and review
+counts.
+
+```bash
+s1 ecommerce amazon search --query "usb-c hub" --sort rating
+s1 ecommerce amazon product --id B0CHX1W1XY --country de
+s1 ecommerce amazon product/offers --url https://www.amazon.com/dp/B0CHX1W1XY
+s1 ecommerce amazon bestsellers --category electronics --type new_releases
+s1 ecommerce walmart product/reviews --url https://www.walmart.com/ip/123456789 --sort newest
+s1 ecommerce google_shopping search --query "standing desk" --country gb --json
+```
+
+Each call costs 1 credit, or 2 for a Google Shopping search. Errors and empty
+lists are free.
+
+| Platform | Endpoint | Needs | Also takes |
+|---|---|---|---|
+| `amazon` | `search` | `--query` | `--country`, `--page` (1-20), `--sort` (`relevance`, `price_asc`, `price_desc`, `rating`, `newest`, `best_sellers`) |
+| `amazon` | `search/suggestions` | `--query` |  |
+| `amazon` | `product` | `--url` or `--id` (ASIN) | `--country` |
+| `amazon` | `product/offers` | `--url` or `--id` (ASIN) | `--country` |
+| `amazon` | `bestsellers` | `--category` or `--url` | `--country`, `--type` (`bestsellers`, `new_releases`, `movers_and_shakers`, `most_wished_for`, `most_gifted`), `--page` (1-2) |
+| `walmart` | `search` | `--query` or `--url` | `--page` |
+| `walmart` | `product` | `--url` or `--id` |  |
+| `walmart` | `product/reviews` | `--url` or `--id` | `--page`, `--sort` (`relevance`, `newest`) |
+| `ebay` | `search` | `--query` or `--url` | `--page`, `--country` |
+| `ebay` | `product` | `--url` or `--id` | `--country` |
+| `etsy` | `search` | `--query` | `--page` |
+| `etsy` | `product` | `--url` or `--id` |  |
+| `flipkart` | `search` | `--query` or `--url` | `--page` |
+| `flipkart` | `product` | `--url` |  |
+| `myntra` | `search` | `--query` or `--url` |  |
+| `myntra` | `product` | `--url` |  |
+| `google_shopping` | `search` | `--query` | `--country`, `--language`, `--page` |
+| `wayfair` | `product` | `--url` |  |
+
+`s1 ecommerce --help` lists the platforms and `s1 ecommerce <platform> --help`
+lists that platform's endpoints with the options each one takes.
+
+| Option | Description |
+|---|---|
+| `--url <url>` | URL of the product, search results page or best-seller list |
+| `--id <id>` | Product ID (the ASIN on Amazon) |
+| `--query <text>` | Search phrase |
+| `--country <code>` | Two-letter country of the marketplace (default `us`) |
+| `--page <number>` | Results page, starting at 1 |
+| `--sort <order>` | Sort order; the values depend on the endpoint |
+| `--category <id>` | Amazon best sellers: department or category, e.g. `electronics` |
+| `--type <list>` | Amazon best sellers: which list |
+| `--language <code>` | Result language, e.g. `en` |
+| `--cursor <cursor>` | Same as `--page` |
+| `--json` | Output the raw API response |
+
+A search prints one product per entry with its price, rating, review count and
+URL, then `Next page: --page <n>` when there is another page. A product prints
+its price, rating, availability, brand, seller, features and specifications.
+`--json` prints the whole response, with the product under `data.product` or
+the list under `data.items`.
+
+- Amazon `--country`: `us`, `gb` (or `uk`), `ca`, `de`, `fr`, `it`, `es`, `nl`,
+  `be`, `se`, `pl`, `tr`, `jp`, `in`, `au`, `mx`, `br`, `ae`, `sa`, `eg`.
+  `search/suggestions` covers the US marketplace only. `bestsellers` takes
+  `--category` as a department (`electronics`), a node id, or
+  `department/node`, or the `--url` of a ranking page; the subcategories in its
+  answer carry these ids. `product` carries `top_reviews` when the product
+  page shows them.
+- eBay `--country`: `us`, `uk`, `de`, `fr`, `it`, `es`, `au`, `ca`, `ie`, `at`,
+  `ch`, `nl`, `be`, `pl`, `hk`, `sg`, `my`, `ph`.
+- Walmart covers the US store. Myntra `search` returns one page.
 
 ### crawl
 
@@ -396,7 +547,7 @@ refresh, request handling, and typed Search1API methods instead of maintaining
 a second client:
 
 ```ts
-import { ask, search, crawl } from "search1api-cli/sdk";
+import { ask, search, crawl, social, ecommerce } from "search1api-cli/sdk";
 
 const results = await search("OpenCode plugins", {
   maxResults: 5,
@@ -405,7 +556,16 @@ const results = await search("OpenCode plugins", {
 
 const page = await crawl("https://example.com");
 const answer = await ask("What changed in the latest OpenCode release?");
+const posts = await social("x", "user/posts", { handle: "nasa" });
+const product = await ecommerce("amazon", "product", { id: "B0CHX1W1XY" });
 ```
+
+`social(platform, endpoint, params)` and `ecommerce(platform, endpoint, params)`
+take the same platforms, endpoints and params as the commands, check them
+before sending, and return the response shown by `--json`. A failed call throws
+a `VerticalApiError` with the HTTP `status` and, for the endpoint's own errors,
+a `type` (`invalid_params`, `not_found`, `unknown_endpoint`,
+`upstream_unavailable`). `VERTICALS_CATALOG` holds the full list.
 
 The SDK uses `SEARCH1API_KEY`, the shared `s1 login` OAuth session, or the
 optional per-call `apiKey`. Every method also accepts an `AbortSignal` so host
@@ -422,6 +582,8 @@ Once installed, you can ask the host agent things like:
 - "search for the latest AI news"
 - "what does this link say? https://example.com"
 - "what's trending on GitHub?"
+- "how many followers does @nasa have on Instagram?"
+- "compare the price of this Amazon product with Walmart"
 - "research quantum computing thoroughly"
 - "learn these docs so you can use them later"
 

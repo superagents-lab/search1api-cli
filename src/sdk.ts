@@ -1,4 +1,22 @@
 import { request, send } from "./api.js";
+import {
+  checkVerticalRequest,
+  verticalPath,
+  type EcommerceParam,
+  type SocialParam,
+  type VerticalCategory,
+  type VerticalParams,
+} from "./verticals.js";
+
+export {
+  DEFAULT_CREDITS,
+  VERTICALS_CATALOG,
+  VERTICAL_PARAMS,
+  verticalCredits,
+  verticalEndpoints,
+  verticalPlatforms,
+} from "./verticals.js";
+export type { EcommerceParam, SocialParam, VerticalCategory } from "./verticals.js";
 
 export type TimeRange = "day" | "week" | "month" | "year";
 
@@ -544,4 +562,136 @@ export async function screenshot(
     contentType: res.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream",
     requestId: res.headers.get("x-request-id") ?? undefined,
   };
+}
+
+/** Params of a Social Media API call; which ones an endpoint reads depends on the endpoint. */
+export type SocialParams = Partial<Record<SocialParam, string | number>>;
+/** Params of an E-commerce API call; which ones an endpoint reads depends on the endpoint. */
+export type EcommerceParams = Partial<Record<EcommerceParam, string | number>>;
+
+export interface VerticalPagination {
+  /** Send as `cursor` to get the next page; null on the last page. */
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+/** The answer of a Social Media API or E-commerce API endpoint. */
+export interface VerticalResponse<Data = Record<string, unknown>> {
+  success: true;
+  platform: string;
+  endpoint: string;
+  /** One object under its own key (`profile`, `post`, `product`, ...) or a list under `items`. */
+  data: Data;
+  /** Only on list endpoints. */
+  pagination?: VerticalPagination;
+  /** 0 for an empty list. */
+  credits_used: number;
+  request_id: string;
+}
+
+/**
+ * A failed Social Media API or E-commerce API call. `type` is set for the
+ * endpoint's own errors (`invalid_params`, `not_found`, `unknown_endpoint`,
+ * `upstream_unavailable`); auth, credit and rate-limit errors only carry the
+ * HTTP `status`. A failed call costs no credits.
+ */
+export class VerticalApiError extends Error {
+  readonly status: number;
+  readonly type?: string;
+  /** The parsed JSON error body, when there was one. */
+  readonly body?: unknown;
+
+  constructor(message: string, status: number, type?: string, body?: unknown) {
+    super(message);
+    this.name = "VerticalApiError";
+    this.status = status;
+    this.type = type;
+    this.body = body;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Reads both error shapes: the endpoint's own
+ * `{ success: false, error: { type, message } }` and the API-wide
+ * `{ error, message, ok: false }` used for auth, credits and rate limits.
+ */
+function verticalError(status: number, text: string, body: unknown): VerticalApiError {
+  if (isRecord(body)) {
+    const { error } = body;
+    if (isRecord(error) && typeof error.message === "string") {
+      const type = typeof error.type === "string" ? error.type : undefined;
+      return new VerticalApiError(
+        `API error (${status}${type ? ` ${type}` : ""}): ${error.message}`,
+        status,
+        type,
+        body
+      );
+    }
+    const message =
+      typeof body.message === "string" ? body.message : typeof error === "string" ? error : undefined;
+    if (message) {
+      return new VerticalApiError(`API error (${status}): ${message}`, status, undefined, body);
+    }
+  }
+  return new VerticalApiError(`API error (${status}): ${text}`, status, undefined, body);
+}
+
+async function vertical(
+  category: VerticalCategory,
+  platform: string,
+  endpoint: string,
+  params: VerticalParams,
+  options: RequestOptions
+): Promise<VerticalResponse> {
+  // Checked against the catalog first: a wrong endpoint or param sends nothing.
+  const query = new URLSearchParams(
+    checkVerticalRequest(category, platform, endpoint, params)
+  ).toString();
+  const path = verticalPath(category, platform, endpoint);
+  const res = await send(query ? `${path}?${query}` : path, { method: "GET" }, options);
+  const text = await res.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = undefined;
+  }
+  if (res.ok && isRecord(body) && body.success !== false && isRecord(body.data)) {
+    return body as unknown as VerticalResponse;
+  }
+  throw verticalError(res.status, text, body);
+}
+
+/**
+ * Social Media API: profiles, posts, comments, search and video transcripts
+ * of one platform, e.g. `social("instagram", "user/posts", { handle: "nasa" })`.
+ * `VERTICALS_CATALOG.social` lists the platforms, their endpoints and params.
+ * 1 credit per call, 3 on Instagram; errors and empty lists are free.
+ */
+export async function social(
+  platform: string,
+  endpoint: string,
+  params: SocialParams = {},
+  options: RequestOptions = {}
+): Promise<VerticalResponse> {
+  return vertical("social", platform, endpoint, params, options);
+}
+
+/**
+ * E-commerce API: product search, product details, offers, reviews and best
+ * sellers of one store, e.g. `ecommerce("amazon", "product", { id: "B0CHX1W1XY" })`.
+ * `VERTICALS_CATALOG.ecommerce` lists the platforms, their endpoints and params.
+ * 1 credit per call, 2 for a Google Shopping search; errors and empty lists are free.
+ */
+export async function ecommerce(
+  platform: string,
+  endpoint: string,
+  params: EcommerceParams = {},
+  options: RequestOptions = {}
+): Promise<VerticalResponse> {
+  return vertical("ecommerce", platform, endpoint, params, options);
 }

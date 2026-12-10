@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0 - 2026-12-11
+
+New `s1 social <platform> <endpoint>` and `s1 ecommerce <platform> <endpoint>` commands for the Social Media API and the E-commerce API. `s1 social` returns profiles, posts, replies and comments, search results and video transcripts from X, Instagram, Facebook, TikTok, YouTube and Reddit (`s1 social instagram profile --handle nasa`, `s1 social youtube video/transcript --url <video>`); `s1 ecommerce` returns product search, product details, seller offers, reviews and best sellers from Amazon, Walmart, eBay, Etsy, Flipkart, Myntra, Google Shopping and Wayfair (`s1 ecommerce amazon search --query "usb-c hub"`). Options name what to look up (`--handle`, `--url`, `--id`, `--query`) and how (`--sort`, `--time`, `--country`, `--page`, `--cursor`, ...). `s1 social --help` lists the platforms, `s1 social <platform> --help` lists that platform's endpoints and their options, and a wrong platform, endpoint or option is refused before any request. Profiles, post and product lists, products, offers, reviews and transcripts print in a readable form with the option for the next page; `--json` prints the raw response. 1 credit per call, 3 on Instagram, 2 for a Google Shopping search; errors and empty lists are free. The SDK adds `social()`, `ecommerce()`, `VERTICALS_CATALOG` and `VerticalApiError`. The agent skill routes social account, post, comment and transcript requests and product and price lookups to the new commands.
+
 ## 2.8.0 - 2026-12-10
 
 `s1 crawl <url> --highlights <query>` (`-q`) prints only the passages of the page that answer the query, copied verbatim and in page order, instead of the whole page; `--include-content` returns both. 2 extra credits per page, charged only when highlights are returned. The SDK's `crawl` and `crawlBatch` take `highlights: { query, includeContent }`.

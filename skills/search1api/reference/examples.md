@@ -112,6 +112,66 @@ s1 search "test" --json
 s1 balance --json
 ```
 
+## Social media data
+
+A profile, then the account's recent posts and the next page of them:
+
+```bash
+s1 social instagram profile --handle nasa
+s1 social x user/posts --handle nasa
+s1 social x user/posts --handle nasa --cursor <cursor printed under the first page>
+```
+
+The user shares a post or video link — pass it as `--url`:
+
+```bash
+s1 social x post --url https://x.com/jack/status/20
+s1 social x post/thread --url https://x.com/jack/status/20
+s1 social youtube video/transcript --url https://www.youtube.com/watch?v=dQw4w9WgXcQ
+s1 social youtube video/comments --url https://www.youtube.com/watch?v=dQw4w9WgXcQ
+s1 social reddit post --url https://www.reddit.com/r/LocalLLaMA/comments/abc123/example/
+```
+
+Search inside one platform, or list a subreddit:
+
+```bash
+s1 social reddit search --query "standing desk" --sort top --time month
+s1 social reddit subreddit --name LocalLLaMA --sort new
+s1 social youtube search --query "rust async tutorial" --time year
+```
+
+What a platform offers, without spending credits:
+
+```bash
+s1 social tiktok --help
+```
+
+## E-commerce data
+
+Search a store, then open one product and its other sellers:
+
+```bash
+s1 ecommerce amazon search --query "usb-c hub" --sort rating
+s1 ecommerce amazon product --id B0CHX1W1XY
+s1 ecommerce amazon product/offers --id B0CHX1W1XY
+```
+
+The user shares a product link — pass it as `--url`:
+
+```bash
+s1 ecommerce walmart product --url https://www.walmart.com/ip/123456789
+s1 ecommerce walmart product/reviews --url https://www.walmart.com/ip/123456789 --sort newest
+s1 ecommerce etsy product --url https://www.etsy.com/listing/123456789/example
+```
+
+Another country's marketplace, best sellers, and prices across sellers:
+
+```bash
+s1 ecommerce amazon search --query "kaffeemaschine" --country de --page 2
+s1 ecommerce amazon bestsellers --category electronics --type new_releases
+s1 ecommerce google_shopping search --query "standing desk" --country gb --json
+```
+
 ## Crawling a whole site
 
 Check which URLs the site lists, then crawl one section in a single task

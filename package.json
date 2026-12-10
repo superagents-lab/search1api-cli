@@ -1,7 +1,7 @@
 {
   "name": "search1api-cli",
-  "version": "2.8.0",
-  "description": "CLI tool for Search1API - web search, maps, news, crawl, deepcrawl, screenshot, sitemap, and trending",
+  "version": "2.9.0",
+  "description": "CLI tool for Search1API - web search, maps, news, social media and e-commerce data, crawl, deepcrawl, screenshot, sitemap, and trending",
   "type": "module",
   "exports": {
     ".": {
@@ -34,6 +34,8 @@
     "cli",
     "web-search",
     "news",
+    "social-media",
+    "ecommerce",
     "crawl"
   ],
   "license": "MIT",
