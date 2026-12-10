@@ -37,6 +37,7 @@ import { registerMapsCommand } from "./commands/maps.js";
 import { registerCrawlCommand } from "./commands/crawl.js";
 import { registerDeepcrawlCommand } from "./commands/deepcrawl.js";
 import { registerScreenshotCommand } from "./commands/screenshot.js";
+import { registerEcommerceCommand, registerSocialCommand } from "./commands/verticals.js";
 import { registerSitemapCommand } from "./commands/sitemap.js";
 import { registerLearnCommand } from "./commands/learn.js";
 import { registerTrendingCommand } from "./commands/trending.js";
@@ -50,7 +51,7 @@ const program = new Command();
 
 program
   .name("search1api")
-  .description("CLI for Search1API - search, ask, maps, news, crawl, deepcrawl, screenshot, sitemap, learn & trending")
+  .description("CLI for Search1API - search, ask, maps, news, social, ecommerce, crawl, deepcrawl, screenshot, sitemap, learn & trending")
   .version(pkg.version)
   // Options after a subcommand belong to it, so `s1 deepcrawl status <id> --json`
   // reaches `status` rather than `deepcrawl`.
@@ -60,6 +61,8 @@ registerSearchCommand(program);
 registerNewsCommand(program);
 registerAskCommand(program);
 registerMapsCommand(program);
+registerSocialCommand(program);
+registerEcommerceCommand(program);
 registerCrawlCommand(program);
 registerDeepcrawlCommand(program);
 registerScreenshotCommand(program);
@@ -78,22 +81,24 @@ if (process.argv.length <= 2) {
   ${chalk.dim("The universal search tool for your terminal.")}
 
   ${chalk.bold("Quick start:")}
-    ${chalk.blue("s1 search")} ${chalk.dim('"your query"')}        Search the web
-    ${chalk.blue("s1 ask")} ${chalk.dim('"your question"')}        Let Search1API pick the sources
-    ${chalk.blue("s1 maps")} ${chalk.dim('"coffee shops"')}        Find places on Google Maps
-    ${chalk.blue("s1 news")} ${chalk.dim('"your query"')}          Search for news
-    ${chalk.blue("s1 crawl")} ${chalk.dim("<url>")}               Extract content from a URL
-    ${chalk.blue("s1 deepcrawl")} ${chalk.dim("<url>")}           Crawl a whole site into Markdown pages
-    ${chalk.blue("s1 screenshot")} ${chalk.dim("<url>")}          Screenshot a page, or an X post as an image
-    ${chalk.blue("s1 learn")} ${chalk.dim("<url>")}               Turn a URL into an Agent Skill
-    ${chalk.blue("s1 trending")} ${chalk.dim("<service>")}         Trending on GitHub / HackerNews
-    ${chalk.blue("s1 balance")}                    Check remaining credits
-    ${chalk.blue("s1 feedback")} ${chalk.dim('"message"')}         Report a problem to the Search1API team
+    ${chalk.blue("s1 search")} ${chalk.dim('"your query"')}              Search the web
+    ${chalk.blue("s1 ask")} ${chalk.dim('"your question"')}              Let Search1API pick the sources
+    ${chalk.blue("s1 maps")} ${chalk.dim('"coffee shops"')}              Find places on Google Maps
+    ${chalk.blue("s1 news")} ${chalk.dim('"your query"')}                Search for news
+    ${chalk.blue("s1 social")} ${chalk.dim("<platform> <endpoint>")}     Profiles, posts, comments and transcripts
+    ${chalk.blue("s1 ecommerce")} ${chalk.dim("<platform> <endpoint>")}  Product search, details, offers and reviews
+    ${chalk.blue("s1 crawl")} ${chalk.dim("<url>")}                      Extract content from a URL
+    ${chalk.blue("s1 deepcrawl")} ${chalk.dim("<url>")}                  Crawl a whole site into Markdown pages
+    ${chalk.blue("s1 screenshot")} ${chalk.dim("<url>")}                 Screenshot a page, or an X post as an image
+    ${chalk.blue("s1 learn")} ${chalk.dim("<url>")}                      Turn a URL into an Agent Skill
+    ${chalk.blue("s1 trending")} ${chalk.dim("<service>")}               Trending on GitHub / HackerNews
+    ${chalk.blue("s1 balance")}                          Check remaining credits
+    ${chalk.blue("s1 feedback")} ${chalk.dim('"message"')}               Report a problem to the Search1API team
 
   ${chalk.bold("Setup:")}
-    ${chalk.blue("s1 login")}                      Authorize with OAuth in your browser
-    ${chalk.blue("s1 config set-key")} ${chalk.dim("<key>")}       Set your API key manually
-    ${chalk.blue("s1 --help")}                     See all options
+    ${chalk.blue("s1 login")}                            Authorize with OAuth in your browser
+    ${chalk.blue("s1 config set-key")} ${chalk.dim("<key>")}             Set your API key manually
+    ${chalk.blue("s1 --help")}                           See all options
 
   ${chalk.dim("Get your API key at")} ${chalk.blue("https://s1.dev")}
 `);

@@ -1,7 +1,7 @@
 ---
 name: search1api
 description: >
-  Live web search, agentic search, Google Maps place search, page retrieval, whole-site crawling, news, sitemap discovery, trending topics, and turning a URL into a reusable Agent Skill — all through the Search1API CLI (`s1`). Use this skill whenever the user wants to search the web, look something up, research a topic, read or summarize a URL, pull every page of a site or docs section, check current news, find businesses or places on a map, explore a site's links, see trending topics, check API balance, or teach an agent a URL so it can be used later. Trigger on phrases like "search for", "look up", "find out about", "what's happening with", "any news on", "coffee shops near", "restaurants in", "what does this link say", "read this page", "summarize this URL", "crawl this whole site", "get all the pages under /docs", "trending on GitHub", "learn this URL", "learn this site", "turn these docs into a skill", "记住这个链接", "学会这个文档", or when the user shares a bare URL.
+  Live web search, agentic search, Google Maps place search, social media data (profiles, posts, comments, video transcripts on X, Instagram, Facebook, TikTok, YouTube, Reddit), e-commerce product data (search, prices, offers, reviews, best sellers on Amazon, Walmart, eBay, Etsy and other stores), page retrieval, whole-site crawling, news, sitemap discovery, trending topics, and turning a URL into a reusable Agent Skill — all through the Search1API CLI (`s1`). Use this skill whenever the user wants to search the web, look something up, research a topic, read or summarize a URL, pull every page of a site or docs section, check current news, find businesses or places on a map, look at a social account, post, comment thread or video transcript, look up or compare products and prices, explore a site's links, see trending topics, check API balance, or teach an agent a URL so it can be used later. Trigger on phrases like "search for", "look up", "find out about", "what's happening with", "any news on", "coffee shops near", "restaurants in", "what did @someone post", "how many followers", "comments on this post", "transcript of this video", "what are people saying on r/", "price of this on Amazon", "find this product", "reviews of this product", "best sellers in", "what does this link say", "read this page", "summarize this URL", "crawl this whole site", "get all the pages under /docs", "trending on GitHub", "learn this URL", "learn this site", "turn these docs into a skill", "记住这个链接", "学会这个文档", "这个账号最近发了什么", "这个视频的字幕", "亚马逊上多少钱", or when the user shares a bare URL.
 ---
 
 # Search1API
@@ -72,6 +72,8 @@ error.
 | Wants every page of a site or section as Markdown, now | `s1 deepcrawl <url>` |
 | Wants news | `s1 news "<query>"` |
 | Wants businesses or places on a map (where is, nearby, a list of shops) | `s1 maps "<what>"` |
+| Wants a social account's profile or posts, a post's replies or comments, a video's details or transcript | `s1 social <platform> <endpoint>` |
+| Wants products, prices, seller offers, reviews or best sellers from an online store | `s1 ecommerce <platform> <endpoint>` |
 | Wants to see how a page looks, or an image of an X (Twitter) post | `s1 screenshot <url>` |
 | Wants to explore a site's links | `s1 sitemap <url>` |
 | Wants trending topics | `s1 trending <service>` |
@@ -103,6 +105,21 @@ These look similar and are not:
   discussion on Y") → **`s1 ask`** with the user's request in natural language.
   It picks up to five engines and a time window, drops off-topic results, and
   returns at most 10. It costs 5 credits, so don't use it for a quick lookup.
+
+### Search, crawl, or platform data?
+
+- "Find posts about X", "what is Reddit saying about Y" with no particular
+  account or thread in mind → **`s1 search -s x|reddit|youtube`** (or `s1 ask`).
+- A specific account, post, thread or video — or a link to one on X,
+  Instagram, Facebook, TikTok, YouTube or Reddit → **`s1 social`**. It returns
+  the fields themselves: follower counts, the post list with likes and views,
+  the comment thread, the video transcript. Prefer it to `s1 crawl` for these
+  links: it returns the counts, lists and comments as fields, which a page
+  crawl often misses.
+- A product link or product question for Amazon, Walmart, eBay, Etsy,
+  Flipkart, Myntra, Google Shopping or Wayfair → **`s1 ecommerce`**: price,
+  rating, review count, seller offers, reviews, best sellers as structured
+  data. Use `s1 crawl` for stores it does not cover.
 
 ## Dynamic tuning
 
@@ -180,6 +197,113 @@ phone, website, open state, and a Google Maps link. Put the area in the query
 `--near`. Costs 3 credits per page of up to 20 places, however many you show,
 so don't page further than the user needs. `crawl` a place's website for more
 detail.
+
+### social
+
+```bash
+s1 social <platform> <endpoint> [--handle <handle>] [--url <url>] [--id <id>] [--query <text>] [--cursor <cursor>] [--sort <order>] [--time <range>] [--language <code>] [--name <name>] [--json]
+```
+
+Structured data from one social platform. Choose the platform and endpoint
+from the table, and identify the account, post or video with `--handle`,
+`--url` or `--id`; when the user gave a link, pass it as `--url`. Costs
+1 credit per call, 3 on Instagram; errors and empty lists are free.
+
+| Platform | Endpoint | Needs | Also takes |
+|---|---|---|---|
+| `x` | `search` | `--query` | `--sort` (`latest`, `top`), `--cursor` |
+| `x` | `profile` | `--handle` or `--url` |  |
+| `x` | `user/posts` | `--handle` or `--url` | `--cursor` |
+| `x` | `post` | `--url` or `--id` |  |
+| `x` | `post/replies` | `--url` or `--id` | `--cursor` |
+| `x` | `post/thread` | `--url` or `--id` |  |
+| `instagram` | `profile` | `--handle` or `--url` |  |
+| `instagram` | `user/posts` | `--handle` or `--url` | `--cursor` |
+| `instagram` | `post` | `--url` or `--id` (shortcode) |  |
+| `instagram` | `post/comments` | `--url` or `--id` (shortcode) |  |
+| `facebook` | `profile` | `--url` or `--id` or `--handle` |  |
+| `facebook` | `profile/posts` | `--url` or `--id` or `--handle` | `--cursor` |
+| `tiktok` | `profile` | `--handle` or `--url` |  |
+| `tiktok` | `video` | `--url` or `--id` | `--handle` |
+| `youtube` | `search` | `--query` | `--time` (`day`, `week`, `month`, `year`) |
+| `youtube` | `channel` | `--handle` or `--url` or `--id` |  |
+| `youtube` | `video` | `--url` or `--id` |  |
+| `youtube` | `video/transcript` | `--url` or `--id` | `--language` (default en) |
+| `youtube` | `video/comments` | `--url` or `--id` | `--cursor` |
+| `reddit` | `search` | `--query` | `--sort` (`relevance`, `hot`, `top`, `new`, `comments`), `--time` (`hour`, `day`, `week`, `month`, `year`, `all`), `--cursor` |
+| `reddit` | `subreddit` | `--name` or `--url` | `--sort` (`hot`, `new`, `top`, `rising`), `--time` (`hour`, `day`, `week`, `month`, `year`, `all`), `--cursor` |
+| `reddit` | `post` | `--url` |  |
+| `reddit` | `post/comments` | `--url` | `--sort` (`best`, `top`, `new`, `controversial`, `old`, `qa`), `--cursor` |
+
+- Output: a profile prints name, bio and counts; a list prints one entry per
+  post, video or comment; a transcript prints its text. `--json` returns
+  `{ success, platform, endpoint, data, pagination, credits_used, request_id }`
+  with one object under `data.profile`, `data.post`, `data.video`,
+  `data.channel` or `data.transcript`, or a list under `data.items`.
+- Paging: when a list ends with `Next page: --cursor <cursor>`, run the same
+  command with that `--cursor`. Each page is billed, so stop when you have
+  enough. An endpoint without `--cursor` returns a single page.
+- Reddit: `--time` works with `--sort top`, and alone it means top. `post`
+  returns the post with its top comments; `post/comments` pages through them.
+- YouTube: pass a comment's `replies_cursor` as `--cursor` to read its replies.
+- Instagram `post` returns no media URLs. Facebook `profile/posts` returns
+  about 3 posts per page.
+- `s1 social <platform> --help` prints that platform's endpoints and options.
+  A wrong endpoint or option fails before any request, with the valid ones
+  listed, so read the error instead of retrying.
+- `not_found` means the account, post or video does not exist or is private:
+  tell the user rather than trying other spellings. `upstream_unavailable`
+  means the platform did not answer; one retry is reasonable.
+
+### ecommerce
+
+```bash
+s1 ecommerce <platform> <endpoint> [--url <url>] [--id <id>] [--query <text>] [--country <cc>] [--page <N>] [--sort <order>] [--category <id>] [--type <list>] [--language <code>] [--cursor <cursor>] [--json]
+```
+
+Structured product data from one store: search results, product details,
+seller offers, reviews and best sellers, with prices, ratings and review
+counts. When the user gave a product link, pass it as `--url`. Costs 1 credit
+per call, 2 for a Google Shopping search; errors and empty lists are free.
+
+| Platform | Endpoint | Needs | Also takes |
+|---|---|---|---|
+| `amazon` | `search` | `--query` | `--country`, `--page` (1-20), `--sort` (`relevance`, `price_asc`, `price_desc`, `rating`, `newest`, `best_sellers`) |
+| `amazon` | `search/suggestions` | `--query` |  |
+| `amazon` | `product` | `--url` or `--id` (ASIN) | `--country` |
+| `amazon` | `product/offers` | `--url` or `--id` (ASIN) | `--country` |
+| `amazon` | `bestsellers` | `--category` or `--url` | `--country`, `--type` (`bestsellers`, `new_releases`, `movers_and_shakers`, `most_wished_for`, `most_gifted`), `--page` (1-2) |
+| `walmart` | `search` | `--query` or `--url` | `--page` |
+| `walmart` | `product` | `--url` or `--id` |  |
+| `walmart` | `product/reviews` | `--url` or `--id` | `--page`, `--sort` (`relevance`, `newest`) |
+| `ebay` | `search` | `--query` or `--url` | `--page`, `--country` |
+| `ebay` | `product` | `--url` or `--id` | `--country` |
+| `etsy` | `search` | `--query` | `--page` |
+| `etsy` | `product` | `--url` or `--id` |  |
+| `flipkart` | `search` | `--query` or `--url` | `--page` |
+| `flipkart` | `product` | `--url` |  |
+| `myntra` | `search` | `--query` or `--url` |  |
+| `myntra` | `product` | `--url` |  |
+| `google_shopping` | `search` | `--query` | `--country`, `--language`, `--page` |
+| `wayfair` | `product` | `--url` |  |
+
+- Output: a search prints one product per entry with price, rating, review
+  count and URL; a product prints price, rating, availability, brand, seller,
+  features and specifications. `--json` returns the product under
+  `data.product` or the list under `data.items`; prices are
+  `{ amount, currency, raw }`.
+- Paging: `Next page: --page <n>` under a list is the next page; each page is
+  billed.
+- `--country` is the marketplace (default `us`). Amazon: us, gb, ca, de, fr,
+  it, es, nl, be, se, pl, tr, jp, in, au, mx, br, ae, sa, eg. eBay: us, uk, de,
+  fr, it, es, au, ca, ie, at, ch, nl, be, pl, hk, sg, my, ph. Walmart is the US
+  store.
+- Amazon: `search/suggestions` is US only; `bestsellers` takes `--category`
+  as a department (`electronics`), a node id or `department/node`, and its
+  answer lists the subcategories with ids to drill into; `product` carries
+  `top_reviews` when the page shows them.
+- To compare a product across stores, search each store with the same query,
+  or run one `google_shopping search`, which lists offers from many sellers.
 
 ### crawl
 
@@ -442,6 +566,23 @@ anything is installed.
 11. Pages that failed after their retry are listed in the output and recorded in
     `references/sources.json`. Name them to the user rather than letting the
     skill look complete, and note that `--refresh` will try them again.
+
+### Social account or thread
+
+1. `s1 social <platform> profile --handle <handle>` → who they are and their counts
+2. `s1 social <platform> user/posts --handle <handle>` → recent posts; follow
+   `Next page: --cursor` only as far as the question needs
+3. `s1 social <platform> post/replies --url <post url>` (X), `post/comments`
+   (Instagram, Reddit) or `video/comments` (YouTube) → the discussion under one post
+4. Summarize with the post URLs as sources
+
+### Product research
+
+1. `s1 ecommerce amazon search --query "<product>"` → candidates with price and rating
+2. `s1 ecommerce amazon product --id <ASIN>` → details of the ones worth a look
+3. `s1 ecommerce amazon product/offers --id <ASIN>` or
+   `s1 ecommerce google_shopping search --query "<product>"` → other sellers and prices
+4. Report prices with their currency and the product URLs
 
 ### URL summarization
 
