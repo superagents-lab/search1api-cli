@@ -184,10 +184,16 @@ detail.
 ### crawl
 
 ```bash
-s1 crawl <url>
+s1 crawl <url> [--highlights <query> [--include-content]] [--json]
 ```
 
 Extracts clean content from a URL. Use this whenever the user shares a link.
+
+When you only need part of a page (a price, a date, one section of long docs),
+add `--highlights "<what you need>"`: it returns only the passages that answer
+it, copied verbatim, instead of the whole page. Your own tokens cost far more
+than the 2 extra credits, so prefer it on long pages. `--include-content` also
+returns the whole page.
 
 ### screenshot
 

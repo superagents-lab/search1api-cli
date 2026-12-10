@@ -84,7 +84,37 @@ export interface SearchResponse {
 export interface CrawlResult {
   title: string;
   link: string;
-  content: string;
+  /** The page as Markdown. Left out when highlights were requested, unless `includeContent` is true. */
+  content?: string;
+  /** With highlights: the passages that answer the query, verbatim, in page order. */
+  highlights?: string[];
+  /** Set when highlights could not be built; `content` then carries the full page. */
+  highlights_error?: string;
+}
+
+export interface CrawlHighlights {
+  /** What to look for on the page, 1-1000 characters. */
+  query: string;
+  /** Also return the whole page in `content`. */
+  includeContent?: boolean;
+}
+
+export interface CrawlOptions extends RequestOptions {
+  /**
+   * Return only the passages of the page that answer `highlights.query`
+   * instead of the whole page. 2 extra credits per page, only when returned.
+   */
+  highlights?: CrawlHighlights;
+}
+
+function crawlBody(url: string, highlights?: CrawlHighlights): Record<string, unknown> {
+  const body: Record<string, unknown> = { url };
+  if (highlights) {
+    body.highlights = highlights.includeContent
+      ? { query: highlights.query, include_content: true }
+      : { query: highlights.query };
+  }
+  return body;
 }
 
 export interface CrawlResponse {
@@ -367,9 +397,9 @@ export async function maps(
 
 export async function crawl(
   url: string,
-  options: RequestOptions = {}
+  options: CrawlOptions = {}
 ): Promise<CrawlResponse> {
-  return request<CrawlResponse>("/crawl", { url }, options);
+  return request<CrawlResponse>("/crawl", crawlBody(url, options.highlights), options);
 }
 
 export async function sitemap(
@@ -387,12 +417,12 @@ export async function sitemap(
  */
 export async function crawlBatch(
   urls: string[],
-  options: RequestOptions = {}
+  options: CrawlOptions = {}
 ): Promise<CrawlResponse[]> {
   if (!urls.length) return [];
   return request<CrawlResponse[]>(
     "/crawl",
-    urls.map((url) => ({ url })),
+    urls.map((url) => crawlBody(url, options.highlights)),
     options
   );
 }

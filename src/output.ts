@@ -122,11 +122,28 @@ export function printTrendingResults(results: TrendingResult[]): void {
   }
 }
 
-export function printCrawlResult(result: { title: string; link: string; content: string }): void {
+export function printCrawlResult(result: {
+  title: string;
+  link: string;
+  content?: string;
+  highlights?: string[];
+  highlights_error?: string;
+}): void {
   console.log(chalk.bold.blue(result.title));
   console.log(chalk.dim(result.link));
   console.log();
-  console.log(result.content);
+  if (result.highlights_error) {
+    console.log(chalk.yellow(`Highlights unavailable (${result.highlights_error}); showing the full page.`));
+    console.log();
+  } else if (result.highlights) {
+    if (result.highlights.length) {
+      console.log(result.highlights.join("\n\n"));
+    } else {
+      console.log(chalk.yellow("Nothing on this page matches the highlights query."));
+    }
+    if (result.content) console.log();
+  }
+  if (result.content) console.log(result.content);
 }
 
 export function printSitemapLinks(links: string[]): void {

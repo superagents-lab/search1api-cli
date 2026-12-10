@@ -263,3 +263,22 @@ test("screenshot throws the API error", async () => {
   );
   assert.deepEqual(JSON.parse(captured.init.body), { url: "https://example.com" });
 });
+
+test("crawl sends highlights in the API's shape", async () => {
+  const response = {
+    results: { title: "A", link: "https://a.test", highlights: ["The answer is 42."] },
+  };
+  const { captured, result } = await captureRequest(
+    () => crawl("https://a.test", { highlights: { query: "answer", includeContent: true } }),
+    response
+  );
+  assert.equal(captured.input, "https://api.example.test/crawl");
+  assert.deepEqual(JSON.parse(captured.init.body), {
+    url: "https://a.test",
+    highlights: { query: "answer", include_content: true },
+  });
+  assert.deepEqual(result.results.highlights, ["The answer is 42."]);
+
+  const plain = await captureRequest(() => crawl("https://a.test"), response);
+  assert.deepEqual(JSON.parse(plain.captured.init.body), { url: "https://a.test" });
+});
