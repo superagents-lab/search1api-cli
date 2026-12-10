@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.0 - 2026-12-10
+
+`s1 crawl <url> --highlights <query>` (`-q`) prints only the passages of the page that answer the query, copied verbatim and in page order, instead of the whole page; `--include-content` returns both. 2 extra credits per page, charged only when highlights are returned. The SDK's `crawl` and `crawlBatch` take `highlights: { query, includeContent }`.
+
 ## 2.7.0 - 2026-12-04
 
 New `s1 screenshot <url>` command (2 credits per image). A web page is captured in a real browser (`--full-page`, `--selector`, `--width`/`--height`, `--dark`); an X (Twitter) post link is drawn as a post card with the author, text, photos, quoted post and counts, styled with `--background`, `--no-metrics`, `--card-width` and `--scale`. The image is saved to `-o <file>` or a default name (`screenshot-<host>.<ext>`, `tweet-<id>.<ext>`); `--json` prints the file, size and request id. The SDK adds `screenshot(url, options)`, returning the image bytes, content type and request id.
