@@ -61,6 +61,8 @@ test("SDK helpers use stable endpoints and defaults", async () => {
     [() => crawl("https://example.com"), "/crawl", { url: "https://example.com" }],
     [() => sitemap("https://example.com"), "/sitemap", { url: "https://example.com" }],
     [() => trending("github", { maxResults: 5 }), "/trending", { search_service: "github", max_results: 5 }],
+    [() => trending("x", { maxResults: 5, country: "us" }), "/trending", { search_service: "x", max_results: 5, country: "us" }],
+    [() => trending("x", { woeid: 2459115 }), "/trending", { search_service: "x", max_results: 10, woeid: 2459115 }],
   ];
 
   for (const [run, path, body] of cases) {

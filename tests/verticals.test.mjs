@@ -308,7 +308,8 @@ test("a wrong platform, endpoint or option fails before the API is called", () =
     [["ecommerce", "amazon", "product"], /Error: amazon product needs url or id\.\nUsage: s1 ecommerce amazon product --url <url> \| --id <ASIN>/],
     [["social", "youtube", "search", "--query", "cats", "--cursor", "abc"], /Error: youtube search does not take cursor\./],
     [["social", "x", "search", "--query", "cats", "--sort", "oldest"], /Error: sort must be one of: latest, top/],
-    [["social", "instagram", "profile", "--country", "us"], /unknown option '--country'/],
+    [["social", "instagram", "profile", "--country", "us"], /Error: instagram profile does not take country\./],
+    [["social", "instagram", "profile", "--bogus", "us"], /unknown option '--bogus'/],
   ];
   for (const [args, pattern] of cases) {
     const result = runCli(...args);
