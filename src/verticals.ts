@@ -12,7 +12,7 @@ export type VerticalCategory = "social" | "ecommerce";
 
 /** Query params each family accepts; the CLI has one `--<param>` option per entry. */
 export const VERTICAL_PARAMS = {
-  social: ["handle", "url", "id", "query", "cursor", "sort", "time", "language", "name"],
+  social: ["handle", "url", "id", "query", "cursor", "sort", "time", "language", "name", "country", "woeid"],
   ecommerce: ["url", "id", "query", "country", "page", "sort", "category", "type", "language", "cursor"],
 } as const;
 
@@ -64,6 +64,7 @@ export const VERTICALS_CATALOG = {
         "post": { needs: ["url", "id"] },
         "post/replies": { needs: ["url", "id"], optional: ["cursor"] },
         "post/thread": { needs: ["url", "id"] },
+        "trends": { needs: [], optional: ["country", "woeid"] },
       },
     },
     instagram: {

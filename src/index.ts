@@ -91,7 +91,7 @@ if (process.argv.length <= 2) {
     ${chalk.blue("s1 deepcrawl")} ${chalk.dim("<url>")}                  Crawl a whole site into Markdown pages
     ${chalk.blue("s1 screenshot")} ${chalk.dim("<url>")}                 Screenshot a page, or an X post as an image
     ${chalk.blue("s1 learn")} ${chalk.dim("<url>")}                      Turn a URL into an Agent Skill
-    ${chalk.blue("s1 trending")} ${chalk.dim("<service>")}               Trending on GitHub / HackerNews
+    ${chalk.blue("s1 trending")} ${chalk.dim("<service>")}               Trending on GitHub / HackerNews / X
     ${chalk.blue("s1 balance")}                          Check remaining credits
     ${chalk.blue("s1 feedback")} ${chalk.dim('"message"')}               Report a problem to the Search1API team
 

@@ -164,6 +164,7 @@ Each call costs 1 credit, or 3 on Instagram. Errors and empty lists are free.
 | `x` | `post` | `--url` or `--id` |  |
 | `x` | `post/replies` | `--url` or `--id` | `--cursor` |
 | `x` | `post/thread` | `--url` or `--id` |  |
+| `x` | `trends` |  | `--country`, `--woeid` |
 | `instagram` | `profile` | `--handle` or `--url` |  |
 | `instagram` | `user/posts` | `--handle` or `--url` | `--cursor` |
 | `instagram` | `post` | `--url` or `--id` (shortcode) |  |
@@ -471,9 +472,10 @@ Get trending topics from popular platforms.
 ```bash
 s1 trending github
 s1 trending hackernews -n 20
+s1 trending x --country us
 ```
 
-Available services: `github`, `hackernews`
+Available services: `github`, `hackernews`, `x` (X trending topics; `--country` takes a two-letter code, `--woeid` a country or city WOEID, worldwide when neither is given)
 
 ### balance
 

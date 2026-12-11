@@ -45,7 +45,7 @@ export type NewsService =
   | "yahoo"
   | "hackernews";
 
-export type TrendingService = "github" | "hackernews";
+export type TrendingService = "github" | "hackernews" | "x";
 
 export interface RequestOptions {
   apiKey?: string;
@@ -343,6 +343,10 @@ export interface ScreenshotResult {
 
 export interface TrendingOptions extends RequestOptions {
   maxResults?: number;
+  /** x only: two-letter country code; worldwide when omitted. */
+  country?: string;
+  /** x only: Yahoo WOEID of a country or city; wins over country. */
+  woeid?: number;
 }
 
 function searchBody(
@@ -501,6 +505,8 @@ export async function trending(
     {
       search_service: service,
       max_results: options.maxResults ?? 10,
+      ...(options.country ? { country: options.country } : {}),
+      ...(options.woeid !== undefined ? { woeid: options.woeid } : {}),
     },
     options
   );

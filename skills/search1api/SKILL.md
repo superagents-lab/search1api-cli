@@ -1,7 +1,7 @@
 ---
 name: search1api
 description: >
-  Live web search, agentic search, Google Maps place search, social media data (profiles, posts, comments, video transcripts on X, Instagram, Facebook, TikTok, YouTube, Reddit), e-commerce product data (search, prices, offers, reviews, best sellers on Amazon, Walmart, eBay, Etsy and other stores), page retrieval, whole-site crawling, news, sitemap discovery, trending topics, and turning a URL into a reusable Agent Skill — all through the Search1API CLI (`s1`). Use this skill whenever the user wants to search the web, look something up, research a topic, read or summarize a URL, pull every page of a site or docs section, check current news, find businesses or places on a map, look at a social account, post, comment thread or video transcript, look up or compare products and prices, explore a site's links, see trending topics, check API balance, or teach an agent a URL so it can be used later. Trigger on phrases like "search for", "look up", "find out about", "what's happening with", "any news on", "coffee shops near", "restaurants in", "what did @someone post", "how many followers", "comments on this post", "transcript of this video", "what are people saying on r/", "price of this on Amazon", "find this product", "reviews of this product", "best sellers in", "what does this link say", "read this page", "summarize this URL", "crawl this whole site", "get all the pages under /docs", "trending on GitHub", "learn this URL", "learn this site", "turn these docs into a skill", "记住这个链接", "学会这个文档", "这个账号最近发了什么", "这个视频的字幕", "亚马逊上多少钱", or when the user shares a bare URL.
+  Live web search, agentic search, Google Maps place search, social media data (profiles, posts, comments, video transcripts on X, Instagram, Facebook, TikTok, YouTube, Reddit), e-commerce product data (search, prices, offers, reviews, best sellers on Amazon, Walmart, eBay, Etsy and other stores), page retrieval, whole-site crawling, news, sitemap discovery, trending topics, and turning a URL into a reusable Agent Skill — all through the Search1API CLI (`s1`). Use this skill whenever the user wants to search the web, look something up, research a topic, read or summarize a URL, pull every page of a site or docs section, check current news, find businesses or places on a map, look at a social account, post, comment thread or video transcript, look up or compare products and prices, explore a site's links, see trending topics, check API balance, or teach an agent a URL so it can be used later. Trigger on phrases like "search for", "look up", "find out about", "what's happening with", "any news on", "coffee shops near", "restaurants in", "what did @someone post", "how many followers", "comments on this post", "transcript of this video", "what are people saying on r/", "price of this on Amazon", "find this product", "reviews of this product", "best sellers in", "what does this link say", "read this page", "summarize this URL", "crawl this whole site", "get all the pages under /docs", "trending on GitHub", "what's trending on X", "learn this URL", "learn this site", "turn these docs into a skill", "记住这个链接", "学会这个文档", "这个账号最近发了什么", "这个视频的字幕", "亚马逊上多少钱", or when the user shares a bare URL.
 ---
 
 # Search1API
@@ -217,6 +217,7 @@ from the table, and identify the account, post or video with `--handle`,
 | `x` | `post` | `--url` or `--id` |  |
 | `x` | `post/replies` | `--url` or `--id` | `--cursor` |
 | `x` | `post/thread` | `--url` or `--id` |  |
+| `x` | `trends` |  | `--country`, `--woeid` |
 | `instagram` | `profile` | `--handle` or `--url` |  |
 | `instagram` | `user/posts` | `--handle` or `--url` | `--cursor` |
 | `instagram` | `post` | `--url` or `--id` (shortcode) |  |
@@ -370,10 +371,10 @@ Returns all discovered links on a URL/domain.
 ### trending
 
 ```bash
-s1 trending <service> [-n <N>]
+s1 trending <service> [-n <N>] [--country <code>] [--woeid <woeid>]
 ```
 
-Services: github, hackernews.
+Services: github, hackernews, x. For x, `--country` (two-letter code, e.g. us) or `--woeid` picks the place; worldwide when neither is given.
 
 ### learn
 

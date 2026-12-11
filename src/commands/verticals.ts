@@ -35,6 +35,8 @@ const COPY: Record<VerticalCategory, CommandCopy> = {
       time: ["<range>", "time window; the values depend on the endpoint"],
       language: ["<code>", "transcript language, e.g. en"],
       name: ["<name>", "subreddit name, with or without r/"],
+      country: ["<code>", "X trends: two-letter country code, e.g. us (worldwide when omitted)"],
+      woeid: ["<woeid>", "X trends: Yahoo WOEID of a country or city, e.g. 2459115 (New York)"],
     },
     examples: [
       "s1 social instagram profile --handle nasa",
