@@ -128,6 +128,8 @@ export function printCrawlResult(result: {
   content?: string;
   highlights?: string[];
   highlights_error?: string;
+  summary?: string;
+  summary_error?: string;
 }): void {
   console.log(chalk.bold.blue(result.title));
   console.log(chalk.dim(result.link));
@@ -141,6 +143,13 @@ export function printCrawlResult(result: {
     } else {
       console.log(chalk.yellow("Nothing on this page matches the highlights query."));
     }
+    if (result.content) console.log();
+  }
+  if (result.summary_error) {
+    console.log(chalk.yellow(`Summary unavailable (${result.summary_error}); showing the full page.`));
+    console.log();
+  } else if (result.summary) {
+    console.log(result.summary);
     if (result.content) console.log();
   }
   if (result.content) console.log(result.content);

@@ -297,11 +297,17 @@ Extract content from a URL.
 ```bash
 s1 crawl https://example.com/article
 s1 crawl https://example.com/pricing --highlights "team plan price"
+s1 crawl https://example.com/blog/launch --summary
 ```
 
 `--highlights <query>` (`-q`) returns only the passages of the page that answer
 the query, copied verbatim, instead of the whole page; add `--include-content`
 to get both. Highlights add 2 credits per page, charged only when returned.
+
+`--summary [prompt]` (`-s`) returns a short summary of the page instead of the
+whole page: without a prompt, an overview sentence and up to 6 key points; with
+one, it follows your prompt (`s1 crawl <url> -s "three bullets on pricing"`).
+A summary adds 2 credits per page, charged only when returned.
 
 ### deepcrawl
 

@@ -102,17 +102,28 @@ export interface SearchResponse {
 export interface CrawlResult {
   title: string;
   link: string;
-  /** The page as Markdown. Left out when highlights were requested, unless `includeContent` is true. */
+  /** The page as Markdown. Left out when highlights or a summary were requested, unless `includeContent` is true. */
   content?: string;
   /** With highlights: the passages that answer the query, verbatim, in page order. */
   highlights?: string[];
   /** Set when highlights could not be built; `content` then carries the full page. */
   highlights_error?: string;
+  /** With summary: a short model-written summary of the page. */
+  summary?: string;
+  /** Set when the summary could not be written; `content` then carries the full page. */
+  summary_error?: string;
 }
 
 export interface CrawlHighlights {
   /** What to look for on the page, 1-1000 characters. */
   query: string;
+  /** Also return the whole page in `content`. */
+  includeContent?: boolean;
+}
+
+export interface CrawlSummary {
+  /** What to focus on and how the summary should read; default: overview + up to 6 key points. */
+  prompt?: string;
   /** Also return the whole page in `content`. */
   includeContent?: boolean;
 }
@@ -123,14 +134,29 @@ export interface CrawlOptions extends RequestOptions {
    * instead of the whole page. 2 extra credits per page, only when returned.
    */
   highlights?: CrawlHighlights;
+  /**
+   * Return a short summary of the page (`{}` for the default) instead of the
+   * whole page. 2 extra credits per page, only when returned.
+   */
+  summary?: CrawlSummary;
 }
 
-function crawlBody(url: string, highlights?: CrawlHighlights): Record<string, unknown> {
+function crawlBody(
+  url: string,
+  highlights?: CrawlHighlights,
+  summary?: CrawlSummary
+): Record<string, unknown> {
   const body: Record<string, unknown> = { url };
   if (highlights) {
     body.highlights = highlights.includeContent
       ? { query: highlights.query, include_content: true }
       : { query: highlights.query };
+  }
+  if (summary) {
+    const options: Record<string, unknown> = {};
+    if (summary.prompt) options.prompt = summary.prompt;
+    if (summary.includeContent) options.include_content = true;
+    body.summary = options;
   }
   return body;
 }
@@ -421,7 +447,7 @@ export async function crawl(
   url: string,
   options: CrawlOptions = {}
 ): Promise<CrawlResponse> {
-  return request<CrawlResponse>("/crawl", crawlBody(url, options.highlights), options);
+  return request<CrawlResponse>("/crawl", crawlBody(url, options.highlights, options.summary), options);
 }
 
 export async function sitemap(
@@ -444,7 +470,7 @@ export async function crawlBatch(
   if (!urls.length) return [];
   return request<CrawlResponse[]>(
     "/crawl",
-    urls.map((url) => crawlBody(url, options.highlights)),
+    urls.map((url) => crawlBody(url, options.highlights, options.summary)),
     options
   );
 }
