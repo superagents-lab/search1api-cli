@@ -309,7 +309,7 @@ per call, 2 for a Google Shopping search; errors and empty lists are free.
 ### crawl
 
 ```bash
-s1 crawl <url> [--highlights <query> [--include-content]] [--json]
+s1 crawl <url> [--highlights <query> | --summary [prompt]] [--include-content] [--json]
 ```
 
 Extracts clean content from a URL. Use this whenever the user shares a link.
@@ -319,6 +319,10 @@ add `--highlights "<what you need>"`: it returns only the passages that answer
 it, copied verbatim, instead of the whole page. Your own tokens cost far more
 than the 2 extra credits, so prefer it on long pages. `--include-content` also
 returns the whole page.
+
+When the user wants only the gist of a long page and you would not otherwise
+need its text, `--summary` returns a short summary (2 extra credits);
+`--summary "<focus>"` steers it.
 
 ### screenshot
 
