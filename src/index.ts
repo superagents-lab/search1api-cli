@@ -46,6 +46,7 @@ import { registerUsageCommand } from "./commands/usage.js";
 import { registerLoginCommand } from "./commands/login.js";
 import { registerUpdateCommand } from "./commands/update.js";
 import { registerFeedbackCommand } from "./commands/feedback.js";
+import { registerInitCommand } from "./commands/init.js";
 
 const program = new Command();
 
@@ -70,6 +71,7 @@ registerSitemapCommand(program);
 registerLearnCommand(program);
 registerTrendingCommand(program);
 registerUsageCommand(program);
+registerInitCommand(program, { isBinary });
 registerLoginCommand(program);
 registerConfigCommand(program);
 registerUpdateCommand(program, { pkg, isBinary });
@@ -96,6 +98,7 @@ if (process.argv.length <= 2) {
     ${chalk.blue("s1 feedback")} ${chalk.dim('"message"')}               Report a problem to the Search1API team
 
   ${chalk.bold("Setup:")}
+    ${chalk.blue("s1 init")}                             Install the CLI and agent skill, then sign in
     ${chalk.blue("s1 login")}                            Authorize with OAuth in your browser
     ${chalk.blue("s1 config set-key")} ${chalk.dim("<key>")}             Set your API key manually
     ${chalk.blue("s1 --help")}                           See all options

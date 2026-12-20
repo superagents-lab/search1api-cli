@@ -35,7 +35,18 @@ s1 update
 
 ## Setup
 
-Authorize the CLI with OAuth 2.1 in your browser. The CLI dynamically registers
+One command for coding agents (Claude Code, Codex, Cursor and others): it
+installs `s1` globally, adds the Search1API Agent Skill to the agents found on
+this machine, and signs you in.
+
+```bash
+npx -y search1api-cli init
+```
+
+Add `--mcp` to also register the hosted MCP server with Claude Code and Codex.
+The skill and the MCP server offer the same tools, so pick one unless you need both.
+
+Or sign in on its own. Authorize the CLI with OAuth 2.1 in your browser. The CLI dynamically registers
 as a public client, uses Authorization Code with PKCE, and refreshes access
 tokens automatically:
 
@@ -515,6 +526,30 @@ echo "details..." | s1 feedback --outcome friction -
 | `--json` | Print the receipt as JSON |
 
 Do not include credentials or private data in the message.
+
+### init
+
+Set up Search1API for coding agents in one step: install the CLI globally,
+add the Agent Skill (`npx skills add superagents-lab/search1api-cli --global`),
+and sign in. Steps that are already done are skipped.
+
+```bash
+npx -y search1api-cli init
+s1 init --device        # sign in with the short code (no browser on this machine)
+s1 init --mcp           # also add https://mcp.search1api.com/mcp to Claude Code and Codex
+s1 init --dry-run       # print what it would run
+```
+
+| Option | Description |
+| --- | --- |
+| `--mcp` | Also add the hosted MCP server to Claude Code (user scope) and Codex; sign in there with `/mcp` or `codex mcp login search1api` |
+| `--no-install` | Don't install the CLI globally |
+| `--no-skills` | Don't add the agent skill |
+| `--no-login` | Don't sign in |
+| `--device` | Sign in with the short-code flow only |
+| `--no-browser` | Print the sign-in URL instead of opening a browser |
+| `--timeout <seconds>` | Sign-in wait timeout (default 300) |
+| `--dry-run` | Print the commands without running them |
 
 ### login
 
