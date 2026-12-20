@@ -47,6 +47,7 @@ import { registerLoginCommand } from "./commands/login.js";
 import { registerUpdateCommand } from "./commands/update.js";
 import { registerFeedbackCommand } from "./commands/feedback.js";
 import { registerInitCommand } from "./commands/init.js";
+import { registerKeysCommand } from "./commands/keys.js";
 
 const program = new Command();
 
@@ -73,6 +74,7 @@ registerTrendingCommand(program);
 registerUsageCommand(program);
 registerInitCommand(program, { isBinary });
 registerLoginCommand(program);
+registerKeysCommand(program);
 registerConfigCommand(program);
 registerUpdateCommand(program, { pkg, isBinary });
 registerFeedbackCommand(program);
@@ -100,6 +102,7 @@ if (process.argv.length <= 2) {
   ${chalk.bold("Setup:")}
     ${chalk.blue("s1 init")}                             Install the CLI and agent skill, then sign in
     ${chalk.blue("s1 login")}                            Authorize with OAuth in your browser
+    ${chalk.blue("s1 keys create")} ${chalk.dim("--env")}                Create an API key into .env (after login)
     ${chalk.blue("s1 config set-key")} ${chalk.dim("<key>")}             Set your API key manually
     ${chalk.blue("s1 --help")}                           See all options
 

@@ -44,6 +44,15 @@ s1 config set-key <your-api-key>
 
 You can also set the environment variable `SEARCH1API_KEY`.
 
+When the user's own code needs a key (for example `SEARCH1API_KEY` in a
+project's `.env`), create one from the sign-in instead of asking them to paste
+it (CLI 2.11.0+). It writes the key to `.env`, adds `.env` to `.gitignore`, and
+never prints the key:
+
+```bash
+s1 keys create --env
+```
+
 Do not install anything when `s1` already works. To update an existing install,
 the user can run `s1 update` — only suggest this when a command fails in a
 version-related way.

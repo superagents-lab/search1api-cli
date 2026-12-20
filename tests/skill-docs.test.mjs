@@ -23,13 +23,33 @@ function documentedUses() {
         const m = part.match(/^s1 ([a-z][a-z-]*)\b(.*)$/);
         if (!m) continue;
         const [, command, rest] = m;
-        const flags = uses.get(command) ?? new Set();
+        // `s1 keys create --env`: the flag belongs to the subcommand.
+        const sub = rest.match(/^\s+([a-z][a-z-]*)\b/)?.[1];
+        const key = sub && subcommands(command).includes(sub) ? `${command} ${sub}` : command;
+        const flags = uses.get(key) ?? new Set();
         for (const f of rest.matchAll(/(?:^|\s)(--[a-z][a-z0-9-]*)/g)) flags.add(f[1]);
-        uses.set(command, flags);
+        uses.set(key, flags);
       }
     }
   }
   return uses;
+}
+
+/** Subcommand names listed under "Commands:" in `s1 <command> --help`. */
+const subcommandCache = new Map();
+function subcommands(command) {
+  if (!subcommandCache.has(command)) {
+    let names = [];
+    try {
+      const text = help([command]);
+      const section = text.split(/^Commands:$/m)[1] ?? "";
+      names = [...section.matchAll(/^\s{2}([a-z][a-z-]*)\b/gm)].map((m) => m[1]);
+    } catch {
+      // Unknown command: reported by the test itself.
+    }
+    subcommandCache.set(command, names);
+  }
+  return subcommandCache.get(command);
 }
 
 function help(args) {
@@ -43,12 +63,13 @@ test("every s1 command and flag in the shipped skill exists", () => {
   const uses = documentedUses();
   assert.ok(uses.size >= 5, `found only ${uses.size} documented commands`);
   const top = help([]);
-  for (const [command, flags] of uses) {
+  for (const [key, flags] of uses) {
+    const command = key.split(" ")[0];
     assert.match(top, new RegExp(`^\\s+${command}\\b`, "m"), `skill documents unknown command: s1 ${command}`);
-    const own = help([command]);
+    const own = help(key.split(" "));
     for (const flag of flags) {
       if (flag === "--help" || flag === "--version") continue;
-      assert.ok(own.includes(flag) || top.includes(flag), `skill documents unknown flag: s1 ${command} ${flag}`);
+      assert.ok(own.includes(flag) || top.includes(flag), `skill documents unknown flag: s1 ${key} ${flag}`);
     }
   }
 });

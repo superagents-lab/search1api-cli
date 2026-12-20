@@ -564,6 +564,23 @@ s1 login --no-browser   # don't open a browser; print both URLs
 s1 login --device       # only the short-code flow
 ```
 
+### keys
+
+Create an API key for code that needs `SEARCH1API_KEY`, from your `s1 login`
+sign-in. Signing in never creates a key by itself; this command does, when you
+ask. It needs an OAuth sign-in (an API key cannot create keys).
+
+```bash
+s1 keys create                 # print the new key once
+s1 keys create --env           # write SEARCH1API_KEY=<key> to ./.env, don't print it
+s1 keys create --env .env.local --note "billing worker"
+```
+
+With `--env`, the file must not already set `SEARCH1API_KEY`, and inside a git
+repository the file is added to `.gitignore` if it is not ignored yet. The key
+is labelled `s1 CLI · <host> · <date>` (or `--note`) on
+[app.s1.dev/keys](https://app.s1.dev/keys), where you can rename or delete it.
+
 ### config
 
 Manage CLI configuration.

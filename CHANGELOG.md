@@ -4,6 +4,8 @@
 
 New `s1 init` sets up Search1API for coding agents in one command (`npx -y search1api-cli init`): it installs `s1` globally, adds the Search1API Agent Skill to the coding agents found on the machine, and signs in (browser and short code, as `s1 login`). Steps already done are skipped. `--mcp` also registers the hosted MCP server with Claude Code and Codex; it is off by default because the skill and the MCP server offer the same tools. `--device`, `--no-install`, `--no-skills`, `--no-login` and `--dry-run` adjust the steps.
 
+New `s1 keys create` creates an API key from your `s1 login` sign-in, for code that needs `SEARCH1API_KEY`; signing in still never creates one by itself. It prints the key once, or with `--env [file]` writes `SEARCH1API_KEY=<key>` to `.env` (adding it to `.gitignore` in a git repository) without printing it. `--note` labels the key on app.s1.dev/keys.
+
 ## 2.10.0 - 2026-12-15
 
 `s1 crawl <url> --summary [prompt]` (`-s`) prints a short summary of the page instead of the whole page: without a prompt, an overview sentence and up to 6 key points; with one, it follows the prompt. `--include-content` returns the page as well. 2 extra credits per page, charged only when a summary is returned. The SDK's `crawl` and `crawlBatch` take `summary: { prompt, includeContent }`.
