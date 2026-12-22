@@ -119,7 +119,7 @@ export const VERTICALS_CATALOG = {
           needs: ["query"],
           optional: ["sort", "time", "cursor"],
           values: { sort: ["relevance", "hot", "top", "new", "comments"], time: REDDIT_TIMES },
-          note: "--time works with --sort top, and alone it means top.",
+          note: "--time works with any --sort, and alone it means top.",
         },
         "subreddit": {
           needs: ["name", "url"],

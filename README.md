@@ -221,7 +221,8 @@ same command for the next page. `--json` prints the whole response:
 with one object under `data.profile`, `data.post`, `data.video`, `data.channel`
 or `data.transcript`, or a list under `data.items`.
 
-- On Reddit, `--time` works with `--sort top`, and alone it means top. `post`
+- On Reddit, `--time` works with any `--sort` on `search` and with `--sort top`
+  on `subreddit`; alone it means top. `post`
   returns the post with its top comments (`data.post` and `data.comments`);
   `post/comments` pages through all of them.
 - On YouTube, pass a comment's `replies_cursor` as `--cursor` to read its

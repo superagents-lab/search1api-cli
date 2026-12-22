@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+`s1 social reddit search` takes `--time` with any `--sort`, not only `top`.
+
 `s1 social instagram search --query <name>` finds accounts by name or username, and `s1 social instagram reels/search --query <phrase>` finds reels by keyword (`--cursor` for the next page). 3 credits per call, like every Instagram endpoint.
 
 ## 2.11.0 - 2026-12-20

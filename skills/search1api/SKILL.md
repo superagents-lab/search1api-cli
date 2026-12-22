@@ -255,7 +255,8 @@ from the table, and identify the account, post or video with `--handle`,
 - Paging: when a list ends with `Next page: --cursor <cursor>`, run the same
   command with that `--cursor`. Each page is billed, so stop when you have
   enough. An endpoint without `--cursor` returns a single page.
-- Reddit: `--time` works with `--sort top`, and alone it means top. `post`
+- Reddit: `--time` works with any `--sort` on `search` and with `--sort top` on
+  `subreddit`; alone it means top. `post`
   returns the post with its top comments; `post/comments` pages through them.
 - YouTube: pass a comment's `replies_cursor` as `--cursor` to read its replies.
 - Instagram `post` returns no media URLs. Facebook `profile/posts` returns
