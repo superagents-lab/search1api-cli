@@ -227,6 +227,8 @@ from the table, and identify the account, post or video with `--handle`,
 | `x` | `post/replies` | `--url` or `--id` | `--cursor` |
 | `x` | `post/thread` | `--url` or `--id` |  |
 | `x` | `trends` |  | `--country`, `--woeid` |
+| `instagram` | `search` | `--query` |  |
+| `instagram` | `reels/search` | `--query` | `--cursor` |
 | `instagram` | `profile` | `--handle` or `--url` |  |
 | `instagram` | `user/posts` | `--handle` or `--url` | `--cursor` |
 | `instagram` | `post` | `--url` or `--id` (shortcode) |  |

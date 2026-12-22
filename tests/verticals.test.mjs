@@ -134,7 +134,7 @@ test("a call is checked against the catalog before anything is sent", () => {
 
 test("help text lists platforms, endpoints, params and prices", () => {
   const all = describeCategory("social");
-  assert.match(all, /^ {2}instagram\s+profile, user\/posts, post, post\/comments$/m);
+  assert.match(all, /^ {2}instagram\s+search, reels\/search, profile, user\/posts, post, post\/comments$/m);
   assert.match(all, /Credits: 1 credit per call, 3 on Instagram\. Errors and empty lists are free\./);
 
   const reddit = describePlatform("social", "reddit");
