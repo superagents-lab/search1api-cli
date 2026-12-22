@@ -71,6 +71,8 @@ export const VERTICALS_CATALOG = {
       label: "Instagram",
       credits: 3,
       endpoints: {
+        "search": { needs: ["query"], note: "Accounts by name or username, one page of up to 20." },
+        "reels/search": { needs: ["query"], optional: ["cursor"] },
         "profile": { needs: ["handle", "url"] },
         "user/posts": { needs: ["handle", "url"], optional: ["cursor"] },
         "post": { needs: ["url", "id"], hints: { id: "shortcode" }, note: "Returns no media URLs." },

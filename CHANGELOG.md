@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+`s1 social instagram search --query <name>` finds accounts by name or username, and `s1 social instagram reels/search --query <phrase>` finds reels by keyword (`--cursor` for the next page). 3 credits per call, like every Instagram endpoint.
+
 ## 2.11.0 - 2026-12-20
 
 New `s1 init` sets up Search1API for coding agents in one command (`npx -y search1api-cli init`): it installs `s1` globally, adds the Search1API Agent Skill to the coding agents found on the machine, and signs in (browser and short code, as `s1 login`). Steps already done are skipped. `--mcp` also registers the hosted MCP server with Claude Code and Codex; it is off by default because the skill and the MCP server offer the same tools. `--device`, `--no-install`, `--no-skills`, `--no-login` and `--dry-run` adjust the steps.
