@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.11.1 - 2026-12-22
 
 `s1 social reddit search` takes `--time` with any `--sort`, not only `top`.
 
